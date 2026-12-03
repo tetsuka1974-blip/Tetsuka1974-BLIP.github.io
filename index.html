@@ -155,6 +155,15 @@ h3 { font-size: 20px; margin: 0 0 6px; line-height: 1.4; }
 .tag { font-size: 12px; padding: 1px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
 .tag.dev { border-color: var(--flame); color: var(--flame); }
 
+/* music */
+.tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 20px; }
+.track { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; min-width: 0; }
+.track:nth-child(odd) { border-left: 3px solid var(--flame); }
+.track:nth-child(even) { border-left: 3px solid var(--frost); }
+.track .meta { font-family: var(--dot); font-size: 13px; color: var(--muted); margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.track p { margin: 0 0 12px; font-size: 14px; line-height: 1.7; }
+.track audio { width: 100%; margin-top: auto; }
+
 /* events */
 .events { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
 .events > * { min-width: 0; }
@@ -249,6 +258,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       <nav aria-label="Sections">
         <a href="#profile" data-i18n="nav1">プロフィール</a>
         <a href="#games" data-i18n="nav2">ゲーム</a>
+        <a href="#music" data-i18n="nav6">音楽</a>
         <a href="#events" data-i18n="nav3">イベント</a>
         <a href="#history" data-i18n="nav4">経歴</a>
         <a href="#links" data-i18n="nav5">リンク</a>
@@ -416,6 +426,30 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     </div>
   </section>
 
+  <section id="music">
+    <div class="wrap">
+      <p class="label flame">MUSIC</p>
+      <h2 data-i18n="mu_h">音楽</h2>
+      <p class="intro" data-i18n="mu_in">ツインブレイズの曲です。どちらも Suno で作曲しました。再生ボタンを押すと、このページで聴けます。</p>
+      <div class="tracks">
+        <article class="track">
+          <p class="meta">2026.12 ／ 2:00</p>
+          <h3 data-i18n="mu1t">君に出会えたキセキ</h3>
+          <div class="tags"><span class="tag" data-i18n="g1t">ツインブレイズ</span><span class="tag" data-i18n="musuno">Sunoで作曲</span></div>
+          <p data-i18n="mu1p">ザキチとハリボの物語を歌った曲です。</p>
+          <audio controls preload="none" src="music/kimi-ni-deaeta-kiseki.mp3" aria-label="君に出会えたキセキ を再生" data-i18n-label="mu1a"></audio>
+        </article>
+        <article class="track">
+          <p class="meta">2026.12 ／ 1:53</p>
+          <h3 data-i18n="mu2t">虹色のかけら</h3>
+          <div class="tags"><span class="tag" data-i18n="g1t">ツインブレイズ</span><span class="tag" data-i18n="musuno">Sunoで作曲</span></div>
+          <p data-i18n="mu2p">不思議な世界に迷い込み、虹色のかけらを集めながら前へ進んでいく曲です。</p>
+          <audio controls preload="none" src="music/nijiiro-no-kakera.mp3" aria-label="虹色のかけら を再生" data-i18n-label="mu2a"></audio>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section id="events">
     <div class="wrap">
       <p class="label">EVENTS</p>
@@ -543,7 +577,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 (function () {
   var EN = {
     home: "TKU Concept Game P — back to top",
-    nav1: "Profile", nav2: "Games", nav3: "Events", nav4: "History", nav5: "Links",
+    nav1: "Profile", nav2: "Games", nav3: "Events", nav4: "History", nav5: "Links", nav6: "Music",
+    mu_h: "Music", mu_in: "Songs for Twin Blaze, both composed with Suno. Press play to listen right on this page.",
+    musuno: "Made with Suno",
+    mu1t: "Kimi ni Deaeta Kiseki (The Miracle of Meeting You)", mu1p: "A song about the story of Zakichi and Haribo.", mu1a: "Play “Kimi ni Deaeta Kiseki”",
+    mu2t: "Nijiiro no Kakera (Rainbow Fragments)", mu2p: "A song about wandering into a mysterious world and moving forward while gathering rainbow fragments.", mu2a: "Play “Nijiiro no Kakera”",
     h1: "Twin Blaze", h1sub: "ツインブレイズ",
     lead: "A fast, feel-good action game where two girls back each other up and race all the way to the ending. Development started in February 2026, and it has been shown at Tokyo Game Dungeon 12, 13 and 14.",
     c1: "Zakichi", c2: "Haribo", c3: "Mitama / Hanon", c4: "the Vocaloid song “Resonance ~Kyomei~”",
