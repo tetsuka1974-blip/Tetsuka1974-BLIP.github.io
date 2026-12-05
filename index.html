@@ -164,6 +164,8 @@ h3 { font-size: 20px; margin: 0 0 6px; line-height: 1.4; }
 .track .meta { font-family: var(--dot); font-size: 13px; color: var(--muted); margin: 0 0 4px; font-variant-numeric: tabular-nums; }
 .track p { margin: 0 0 12px; font-size: 14px; line-height: 1.7; }
 .track audio { width: 100%; margin-top: auto; }
+.track a.yt { margin-top: 12px; align-self: flex-start; font-size: 14px; font-weight: 700; color: var(--frost); text-decoration: none; }
+.track a.yt:hover { text-decoration: underline; }
 
 /* events */
 .events { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
@@ -439,6 +441,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
           <div class="tags"><span class="tag" data-i18n="g1t">ツインブレイズ</span><span class="tag" data-i18n="musuno">Sunoで作曲</span></div>
           <p data-i18n="mu1p">ザキチとハリボの物語を歌った曲です。</p>
           <audio controls preload="none" src="music/kimi-ni-deaeta-kiseki.mp3" aria-label="君に出会えたキセキ を再生" data-i18n-label="mu1a"></audio>
+          <a class="yt" href="https://youtu.be/JHHm09D3nMs" target="_blank" rel="noopener" data-i18n="muyt">▶ YouTube で見る（歌詞つきMV）</a>
         </article>
         <article class="track">
           <p class="meta">2026.12 ／ 1:53</p>
@@ -446,6 +449,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
           <div class="tags"><span class="tag" data-i18n="g1t">ツインブレイズ</span><span class="tag" data-i18n="musuno">Sunoで作曲</span></div>
           <p data-i18n="mu2p">不思議な世界に迷い込み、虹色のかけらを集めながら前へ進んでいく曲です。</p>
           <audio controls preload="none" src="music/nijiiro-no-kakera.mp3" aria-label="虹色のかけら を再生" data-i18n-label="mu2a"></audio>
+          <a class="yt" href="https://youtu.be/dAfMgerq3vc" target="_blank" rel="noopener" data-i18n="muyt">▶ YouTube で見る（歌詞つきMV）</a>
         </article>
         <article class="track">
           <p class="meta">2026.12 ／ 1:56</p>
@@ -453,6 +457,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
           <div class="tags"><span class="tag" data-i18n="g3t">彩～イロドリ～</span><span class="tag" data-i18n="musuno">Sunoで作曲</span></div>
           <p data-i18n="mu3p">ことちゃん、ささくに、ゆきじ、ゆうぎり。和菓子たちがにぎやかに歌う「彩～イロドリ～」の曲です。</p>
           <audio controls preload="none" src="music/irodori-wagashi-emaki.mp3" aria-label="彩（イロドリ）～和菓子絵巻～ を再生" data-i18n-label="mu3a"></audio>
+          <a class="yt" href="https://youtu.be/kqj4ao85c1M" target="_blank" rel="noopener" data-i18n="muyt">▶ YouTube で見る（歌詞つきMV）</a>
         </article>
         <article class="track">
           <p class="meta">2026.12 ／ 1:50</p>
@@ -460,6 +465,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
           <div class="tags"><span class="tag" data-i18n="g2t">スパークライン</span><span class="tag" data-i18n="musuno">Sunoで作曲</span></div>
           <p data-i18n="mu4p">「Snow Stage! Let's Dance!」の掛け声で始まる、スパークラインの冬の曲です。最後のボスは、だいふくちゃん！</p>
           <audio controls preload="none" src="music/yukiyuki-miracle-bomber.mp3" aria-label="ゆきゆきミラクルボンバー を再生" data-i18n-label="mu4a"></audio>
+          <a class="yt" href="https://youtu.be/i6jnLW9OHLo" target="_blank" rel="noopener" data-i18n="muyt">▶ YouTube で見る（歌詞つきMV）</a>
         </article>
         <article class="track">
           <p class="meta">2026.12 ／ 1:59</p>
@@ -467,6 +473,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
           <div class="tags"><span class="tag" data-i18n="g8t">スパークライン外伝</span><span class="tag" data-i18n="musuno">Sunoで作曲</span></div>
           <p data-i18n="mu5p">100年ぶりに目覚めるムウトン。世界の平和をひとりで背負う、あくまちゃんの戦いの曲です。</p>
           <audio controls preload="none" src="music/mou-hitotsu-no-chikara.mp3" aria-label="もう一つの力 を再生" data-i18n-label="mu5a"></audio>
+          <a class="yt" href="https://youtu.be/iJYauLn0B_k" target="_blank" rel="noopener" data-i18n="muyt">▶ YouTube で見る（歌詞つきMV）</a>
         </article>
       </div>
       <p class="music-note" data-i18n="mu_note">曲はダウンロードして聴いていただいてかまいません。無断転載・再配布はご遠慮ください。</p>
@@ -602,7 +609,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     home: "TKU Concept Game P — back to top",
     nav1: "Profile", nav2: "Games", nav3: "Events", nav4: "History", nav5: "Links", nav6: "Music",
     mu_h: "Music", mu_in: "Songs for my games, all composed with Suno. Press play to listen right on this page.",
-    musuno: "Made with Suno",
+    musuno: "Made with Suno", muyt: "▶ Watch the lyric video on YouTube",
     mu_note: "Feel free to download the songs to listen to them. Please do not repost or redistribute them without permission.",
     mu1t: "Kimi ni Deaeta Kiseki (The Miracle of Meeting You)", mu1p: "A song about the story of Zakichi and Haribo.", mu1a: "Play “Kimi ni Deaeta Kiseki”",
     mu2t: "Nijiiro no Kakera (Rainbow Fragments)", mu2p: "A song about wandering into a mysterious world and moving forward while gathering rainbow fragments.", mu2a: "Play “Nijiiro no Kakera”",
