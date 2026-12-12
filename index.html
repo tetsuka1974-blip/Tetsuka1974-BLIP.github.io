@@ -335,8 +335,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     <div class="wrap">
       <p class="label">GAMES</p>
       <h2 data-i18n="g_h">ゲーム</h2>
-      <p class="intro" data-i18n="g_in">すべて unityroom で無料公開中。ブラウザですぐ遊べます。</p>
+      <p class="intro" data-i18n="g_in">unityroom とこのホームページで無料公開中。ブラウザですぐ遊べます。</p>
       <div class="games">
+        <article class="game">
+          <img src="img/icon-otoasobi.jpg" data-i18n-alt="a_ot" alt="音遊びのタイトル画面。ネオンの山と雲、テトラ" width="512" height="512" loading="lazy">
+          <div class="body">
+            <p class="meta">2026.12 ／ PC</p>
+            <h3 data-i18n="ott">音遊び</h3>
+            <div class="tags"><span class="tag dev" data-i18n="ota">制作中</span><span class="tag" data-i18n="otb">音ゲー</span><span class="tag" data-i18n="otd">4曲</span></div>
+            <p data-i18n="otp">曲に合わせてジャンプする、横スクロールの音ゲー。音符を取ると波紋が広がり、波紋の中なら空中ジャンプし放題。クラゲを飛びこえてコンボをつなごう。</p>
+            <p class="by" data-i18n="otc">スペース／クリック：ジャンプ ／ P：ポーズ ／ ゲーム・曲：TKUコンセプトゲームP</p>
+            <a class="play" href="otoasobi/" target="_blank" rel="noopener" data-i18n="otplay">このページで遊ぶ →</a>
+          </div>
+        </article>
         <article class="game">
           <img src="img/icon-twinblaze14.jpg" data-i18n-alt="a_g0" alt="ツインブレイズ ゲムダン14出展版のアイコン。なかよしグミの袋と妖精の少女" width="512" height="512" loading="lazy">
           <div class="body">
@@ -645,7 +656,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     p3: "Since my first booth at Tokyo Game Dungeon 9 in August 2025, I’ve exhibited at almost every edition. I post dev logs on note and daily progress on X, mostly in Japanese, but English replies are always welcome.",
     f1k: "Tools", f2k: "Genres", f2v: "2D action, tower defense, casual",
     f3k: "Label", f4k: "X followers", f4v: "3,100 (Jan 2026)",
-    g_h: "Games", g_in: "All free on unityroom. They run in your browser, no download needed. In-game text is in Japanese.",
+    g_h: "Games", g_in: "All free on unityroom and on this site. They run in your browser, no download needed. In-game text is in Japanese.",
+    ott: "Oto Asobi", ota: "In development", otb: "Rhythm game", otd: "4 songs",
+    otp: "A side-scrolling rhythm game where you jump to the music. Grab a note to send out a ripple; inside it you can air-jump as much as you like. Leap over the jellyfish to keep your combo going.",
+    otc: "Space / click: jump / P: pause / Game & music: TKU Concept Game P", otplay: "Play on this site →",
+    a_ot: "Oto Asobi title screen: neon mountains and clouds, with Tetra",
     g0t: "Twin Blaze — Tokyo Game Dungeon 14 Edition", g0a: "Latest", g0b: "About 15 min",
     g0p: "The version shown at Tokyo Game Dungeon 14. You can clear it in about 15 minutes, but the “Friendship Gummy” system along the way might eat up your time.",
     g0c: "A/D: move / Space: jump / M: attack / Left Shift: switch character (gamepad supported)",
