@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音遊び 音のしらべ</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#eee;padding:16px;line-height:1.6}
+button{font-size:20px;padding:12px 24px;margin:8px 0}
+#out{white-space:pre-wrap;font-size:16px;background:#222;padding:12px;border-radius:8px}
+b{color:#ffd54f}
+</style>
+</head>
+<body>
+<h2>音遊び 音のしらべ（すあまちゃん）</h2>
+<p>ボタンを押して、出た表示をスクリーンショットしてください。音は鳴りません。</p>
+<button id="go">しらべる</button>
+<div id="out">まだ</div>
+<script>
+const out=document.getElementById('out');
+function mono(a,sec){const n=Math.min(a.length,Math.floor(sec*a.sampleRate));const o=new Float32Array(n);for(let c=0;c<a.numberOfChannels;c++){const d=a.getChannelData(c);for(let i=0;i<n;i++)o[i]+=d[i];}return o;}
+function first(x,th){for(let i=0;i<x.length;i++)if(Math.abs(x[i])>th)return i;return -1;}
+function shift(a,b,sr,maxms){const m=Math.floor(maxms/1000*sr);let best=-1e18,bk=0;const N=Math.min(a.length,b.length)-m;for(let k=-m;k<=m;k+=2){let s=0;for(let i=m;i<N;i+=8)s+=a[i]*b[i+k];if(s>best){best=s;bk=k;}}return bk/sr*1000;}
+document.getElementById('go').onclick=async()=>{
+  out.textContent='しらべています…（10秒ほど）';
+  try{
+    const ac=new (window.AudioContext||window.webkitAudioContext)();
+    await ac.resume();
+    async function dec(u){const b=await (await fetch(u,{cache:'no-store'})).arrayBuffer();return await new Promise((ok,ng)=>ac.decodeAudioData(b,ok,ng));}
+    const m=await dec('suama_original.mp3'), q=await dec('suama_game.m4a');
+    const sr=ac.sampleRate, am=mono(m,12), aq=mono(q,12);
+    const sh=shift(am,aq,sr,150);
+    await new Promise(r=>setTimeout(r,300));
+    out.innerHTML=
+      '<b>ゲームの音 − 元の曲 = '+sh.toFixed(1)+' ms</b>\n'+
+      '（パソコンの Chrome では +47.0 ms でした）\n\n'+
+      '音が出るまでの遅れ outputLatency = '+(ac.outputLatency!==undefined?(ac.outputLatency*1000).toFixed(1)+' ms':'わからない')+'\n'+
+      'baseLatency = '+(ac.baseLatency!==undefined?(ac.baseLatency*1000).toFixed(1)+' ms':'わからない')+'\n'+
+      'sampleRate = '+sr+'\n'+
+      '長さ ゲームの音 '+q.duration.toFixed(3)+' 秒 ／ 元 '+m.duration.toFixed(3)+' 秒\n'+
+      '最初の音 ゲームの音 '+(first(aq,0.02)/sr*1000).toFixed(1)+' ms ／ 元 '+(first(am,0.02)/sr*1000).toFixed(1)+' ms\n\n'+
+      navigator.userAgent;
+  }catch(e){out.textContent='うまくいきませんでした: '+e;}
+};
+</script>
+</body>
+</html>
