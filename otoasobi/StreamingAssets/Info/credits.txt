@@ -3,9 +3,6 @@
 CV：葉音（はのん）
 声：AivisSpeech（まお）
 
-フォント：Noto Sans JP
-Copyright 2014-2021 Adobe (http://www.adobe.com/)
-SIL Open Font License 1.1
-（ライセンスの全文：StreamingAssets/Info/NotoSansJP_OFL.txt）
+フォント：Noto Sans JP（SIL Open Font License 1.1）
 
 Made with Unity
