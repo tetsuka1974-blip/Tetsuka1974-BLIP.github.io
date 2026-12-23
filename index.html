@@ -146,6 +146,9 @@ h3 { font-size: 20px; margin: 0 0 6px; line-height: 1.4; }
 .profile .pic { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
 .profile .text { min-width: 0; }
 .profile .text p { max-width: 36em; margin: 0 0 16px; }
+.listen { max-width: 36em; margin: 0 0 20px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--frost); border-radius: 12px; padding: 12px 16px; }
+.profile .listen p { margin: 0 0 8px; font-size: 14px; }
+.listen audio { width: 100%; display: block; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
 .facts li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
 .facts b { display: block; font-family: var(--dot); font-weight: 400; font-size: 13px; color: var(--muted); }
@@ -327,9 +330,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       <div class="profile">
         <div class="pic"><img src="img/avatar.png" data-i18n-alt="a_avatar" alt="TKUコンセプトゲームPのロゴキャラクター" width="800" height="800"></div>
         <div class="text">
-          <p data-i18n="p1">Unityでゲームを作ってプロデュースしている、個人ゲーム開発者です。Unityをさわって4年目。作ったフリーゲームは unityroom で公開していて、主にPC向けですが、スマホで遊べるゲームもあります。</p>
-          <p data-i18n="p2">プログラムは自分で書き、イラスト・音楽・ボイスはボカロPやイラストレーターの仲間とコラボして作っています。名前の「P」は、ボカロPの「P」から。TKはイニシャル、UはUnityです。</p>
-          <p data-i18n="p3">2025年8月の東京ゲームダンジョン9で初出展して以来、毎回のように出展しています。開発の記録は note で、日々の進捗は X で発信中です。</p>
+          <p data-i18n="p1">個人ゲーム開発者です。2022年12月7日、はじめてパソコンを買った日にゲーム制作を始めて、いま5年目。2023年10月16日に unityroom で1本目を公開し、フリーゲームを作っています。</p>
+          <p data-i18n="p2">2026年11月までは自分でスクリプトを書き、最近はAIの Claude Code も使っています。音ゲー「音遊び」は、自作ゲームを題材に歌詞を書いて Suno で作った曲を、遊べるようにしたくて作り始めました（2026年12月8日～）。</p>
+          <div class="listen">
+            <p><span data-i18n="p_listen">♪ 聴きながらどうぞ：</span><span data-i18n="mu3t">彩（イロドリ）～和菓子絵巻～</span></p>
+            <audio controls preload="none" src="music/irodori-wagashi-emaki.mp3" aria-label="彩（イロドリ）～和菓子絵巻～ を再生" data-i18n-label="mu3a"></audio>
+          </div>
+          <p data-i18n="p3">イラスト・音楽・ボイスは、仲間とのコラボも多いです。2025年8月から東京ゲームダンジョンに出展中。開発の記録は note、日々の進捗は X で発信しています。</p>
           <ul class="facts">
             <li><b data-i18n="f1k">開発環境</b>Unity 6.3 LTS ／ C#</li>
             <li><b data-i18n="f2k">得意ジャンル</b><span data-i18n="f2v">2Dアクション、タワーディフェンス、カジュアル</span></li>
@@ -662,9 +669,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     play: "Play free on unityroom", more: "See my other games",
     badge: "PC / Made with Unity",
     p_h: "TKU Concept Game P",
-    p1: "I’m a solo game developer from Japan who builds and produces games in Unity, now in my fourth year with the engine. My free games are on unityroom, a Japanese browser-game site, so you can play them right in your browser. Most are made for PC, and some also run on smartphones.",
-    p2: "I write all the code myself and team up with Vocaloid producers and illustrators for the art, music and voices. The “P” in my name comes from the “P” (producer) that Vocaloid creators use. “TK” are my initials, and “U” stands for Unity.",
-    p3: "Since my first booth at Tokyo Game Dungeon 9 in August 2025, I’ve exhibited at almost every edition. I post dev logs on note and daily progress on X, mostly in Japanese, but English replies are always welcome.",
+    p1: "I’m a solo game developer from Japan. I started making games on December 7, 2022, the day I bought my first computer, and I’m now in my fifth year. I released my first game on unityroom on October 16, 2023, and I make free games.",
+    p2: "Until November 2026 I wrote all my scripts myself; recently I also use the AI tool Claude Code. My rhythm game Oto Asobi began when I wrote lyrics based on my own games, turned them into songs with Suno, and wanted to make them playable (since December 8, 2026).",
+    p_listen: "♪ Listen while you read: ",
+    p3: "I often team up with friends for art, music and voices, and I’ve been exhibiting at Tokyo Game Dungeon since August 2025. I post dev logs on note and daily progress on X, mostly in Japanese, but English replies are always welcome.",
     f1k: "Tools", f2k: "Genres", f2v: "2D action, tower defense, casual",
     f3k: "Label", f4k: "X followers", f4v: "3,100 (Jan 2026)",
     g_h: "Games", g_in: "All free on unityroom and on this site. They run in your browser, no download needed. In-game text is in Japanese.",
@@ -759,6 +767,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   var JA = {};
   var texts = document.querySelectorAll("[data-i18n]");
   var alts = document.querySelectorAll("[data-i18n-alt]");
+  /* 1曲を再生したら、ほかの曲は止める */
+  document.addEventListener("play", function (e) {
+    document.querySelectorAll("audio").forEach(function (a) { if (a !== e.target) a.pause(); });
+  }, true);
   var labels = document.querySelectorAll("[data-i18n-label]");
   texts.forEach(function (el) { JA[el.getAttribute("data-i18n")] = el.innerHTML; });
   alts.forEach(function (el) { JA[el.getAttribute("data-i18n-alt")] = el.getAttribute("alt"); });
