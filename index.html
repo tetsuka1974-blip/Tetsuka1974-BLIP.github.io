@@ -74,7 +74,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   box-shadow: 0 0 12px color-mix(in srgb, var(--frost) 60%, transparent);
 }
 .play-oto:hover { filter: brightness(1.12); }
+.play-oto.kurage { background: #ffa9d0; box-shadow: 0 0 12px color-mix(in srgb, #ffa9d0 60%, transparent); }
+.plays { display: flex; gap: 10px; flex-shrink: 0; }
 @media (max-width: 400px) { .top .right { gap: 10px; } .play-oto { padding: 5px 10px; font-size: 13px; } }
+@media (max-width: 600px) { .plays { flex-direction: column; gap: 6px; text-align: center; } .plays .play-oto { padding: 5px 10px; font-size: 12px; } .top .right { gap: 10px; } }
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--panel); flex-shrink: 0; }
 .lang button {
   font: 13px var(--dot); color: var(--muted); background: none; border: 0;
@@ -278,7 +281,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         <a href="#history" data-i18n="nav4">経歴</a>
         <a href="#links" data-i18n="nav5">リンク</a>
       </nav>
-      <a class="play-oto" href="otoasobi/" data-i18n="navplay">▶ 音遊びで遊ぶ</a>
+      <div class="plays">
+        <a class="play-oto" href="otoasobi/" data-i18n="navplay">▶ 音遊びで遊ぶ</a>
+        <a class="play-oto kurage" href="kurage/" data-i18n="navkurage">▶ クラゲ飛ばしで遊ぶ</a>
+      </div>
       <div class="lang" role="group" aria-label="Language / 言語">
         <button type="button" id="lang-ja" data-lang="ja" aria-pressed="true">日本語</button>
         <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
@@ -678,7 +684,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     g_h: "Games", g_in: "All free on unityroom and on this site. They run in your browser, no download needed. In-game text is in Japanese.",
     ott: "Oto Asobi", ota: "In development", otb: "Rhythm game", otd: "5 songs",
     otp: "A side-scrolling rhythm game where you jump to the music. Grab a note to send out a ripple; inside it you can air-jump as much as you like. Leap over the jellyfish to keep your combo going.",
-    otc: "Space / click: jump / P: pause / Game & music: TKU Concept Game P", otplay: "Play on this site →", navplay: "▶ Play Oto Asobi",
+    otc: "Space / click: jump / P: pause / Game & music: TKU Concept Game P", otplay: "Play on this site →", navplay: "▶ Play Oto Asobi", navkurage: "▶ Play Jellyfish Toss",
     a_ot: "Oto Asobi logo: glowing sound bars and the words \"Oto遊び SOUND PLAY GAME\"",
     g0t: "Twin Blaze — Tokyo Game Dungeon 14 Edition", g0a: "Latest", g0b: "About 15 min",
     g0p: "The version shown at Tokyo Game Dungeon 14. You can clear it in about 15 minutes, but the “Friendship Gummy” system along the way might eat up your time.",
