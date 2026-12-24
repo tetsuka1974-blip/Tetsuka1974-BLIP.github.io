@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7cc7f2">
+<meta name="format-detection" content="telephone=no">
+<title>クラゲ飛ばし | TKUコンセプトゲームP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 17a12 12 0 0 1 24 0z' fill='%23ff8fc0'/%3E%3Cpath d='M9 18v9M16 18v11M23 18v9' stroke='%23ff8fc0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+	:root { --sky: #7cc7f2; --ink: #1b2440; }
+	* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+	html, body {
+		margin: 0;
+		padding: 0;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		overscroll-behavior: none;
+		touch-action: none;
+		background: var(--sky);
+		color: var(--ink);
+		font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+		-webkit-text-size-adjust: 100%;
+	}
+	body { position: fixed; inset: 0; }
+	/* 高さは、下のプログラムが見えている大きさに合わせ直す。 */
+	#stage {
+		position: fixed;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100vh;
+		height: 100dvh;
+		padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--sky);
+	}
+	#canvas {
+		display: block;
+		flex: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		outline: none;
+		touch-action: none;
+		background: var(--sky);
+	}
+	.cover {
+		position: fixed;
+		inset: 0;
+		padding: 24px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 18px;
+		text-align: center;
+		background: linear-gradient(#5bb4ee, #c9ecfb);
+	}
+	.cover[hidden] { display: none; }
+	.cover h1 { margin: 0; font-size: 34px; letter-spacing: 0.04em; }
+	.cover p { margin: 0; font-size: 17px; line-height: 1.7; }
+	#bar {
+		width: min(260px, 70vw);
+		height: 16px;
+		border-radius: 8px;
+		overflow: hidden;
+		background: rgba(255, 255, 255, 0.65);
+	}
+	#fill { width: 0; height: 100%; border-radius: 8px; background: #f0609e; }
+	#percent { font-variant-numeric: tabular-nums; }
+	#retry {
+		min-height: 48px;
+		padding: 10px 26px;
+		border: 0;
+		border-radius: 24px;
+		background: var(--ink);
+		color: #fff;
+		font: inherit;
+		font-size: 17px;
+		touch-action: manipulation;
+	}
+	#retry:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+	#turn { z-index: 3; }
+	#failed { z-index: 2; }
+	#loading { z-index: 1; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="canvas" width="390" height="700" tabindex="0">ブラウザを新しくしてください。</canvas></div>
+
+<div id="loading" class="cover">
+	<h1>クラゲ飛ばし</h1>
+	<div id="bar"><div id="fill"></div></div>
+	<p id="percent">読みこみ中</p>
+</div>
+
+<div id="failed" class="cover" role="alert" hidden>
+	<p id="reason"></p>
+	<button id="retry" type="button">もう一度読みこむ</button>
+</div>
+
+<div id="turn" class="cover" hidden>
+	<p>たて向きにしてね</p>
+</div>
+
+<noscript><div class="cover" style="z-index:4"><p>JavaScript をオンにしてください。</p></div></noscript>
+
+<script>
+(function () {
+	'use strict';
+
+	const GAME_W = 390;
+	const GAME_H = 700;
+	const MAX_RATIO = 2;
+	// 読みこみが、この時間まったく進まなかったら、失敗の画面を出す（ミリ秒）。
+	const STALL_MS = 60000;
+
+	const byId = (id) => document.getElementById(id);
+	const stage = byId('stage');
+	const canvas = byId('canvas');
+	const loading = byId('loading');
+	const failed = byId('failed');
+	const turn = byId('turn');
+
+	let started = false;
+	let blocked = false;
+	let held = false;
+
+	// ---- 失敗の画面 ----
+
+	function fail(text) {
+		if (blocked) {
+			return;
+		}
+		byId('reason').textContent = text;
+		failed.hidden = false;
+	}
+
+	function failLoading(error) {
+		if (started) {
+			return;
+		}
+		console.error(error);
+		fail('うまく読みこめませんでした。電波のよい所で、もう一度ためしてください。');
+	}
+
+	byId('retry').addEventListener('click', () => location.reload());
+	window.addEventListener('unhandledrejection', (event) => failLoading(event.reason));
+	window.addEventListener('error', (event) => failLoading(event.error || event.message));
+	canvas.addEventListener('webglcontextlost', () => {
+		fail('画面が止まってしまいました。もう一度読みこんでください。');
+	});
+
+	// ---- 画面の大きさ ----
+
+	function fit() {
+		const view = window.visualViewport;
+		// 拡大されているときの visualViewport は小さくなるので、使わない。
+		const normal = view && Math.abs(view.scale - 1) < 0.01;
+		const viewW = normal ? view.width : window.innerWidth;
+		const viewH = normal ? view.height : window.innerHeight;
+		stage.style.height = viewH + 'px';
+
+		const pad = getComputedStyle(stage);
+		const roomW = viewW - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
+		const roomH = viewH - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
+		const cssW = Math.max(Math.min(roomW, roomH * GAME_W / GAME_H), 1);
+		const ratio = Math.min(window.devicePixelRatio || 1, MAX_RATIO);
+		const pixelW = Math.max(Math.floor(cssW * ratio), 1);
+		const pixelH = Math.max(Math.round(pixelW * GAME_H / GAME_W), 1);
+		canvas.style.width = (pixelW / ratio) + 'px';
+		canvas.style.height = (pixelH / ratio) + 'px';
+		// 同じ大きさのときに書き直すと、画面が一瞬消えるので、変わったときだけ。
+		if (canvas.width !== pixelW) {
+			canvas.width = pixelW;
+		}
+		if (canvas.height !== pixelH) {
+			canvas.height = pixelH;
+		}
+
+		const phone = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+		const sideways = phone && viewW > viewH && viewH < 500;
+		turn.hidden = !sideways;
+		setHeld(sideways);
+	}
+
+	function fitSoon() {
+		fit();
+		// 向きを変えた直後は、まだ前の大きさのことがある。
+		setTimeout(fit, 150);
+		setTimeout(fit, 500);
+	}
+
+	// ---- 横向きの間は、ゲームも止める ----
+
+	const realFrame = window.requestAnimationFrame.bind(window);
+	let waiting = [];
+
+	window.requestAnimationFrame = function (callback) {
+		if (held && started) {
+			waiting.push(callback);
+			return 0;
+		}
+		return realFrame(callback);
+	};
+
+	function setHeld(value) {
+		if (held === value) {
+			return;
+		}
+		held = value;
+		if (!held) {
+			const list = waiting;
+			waiting = [];
+			list.forEach((callback) => realFrame(callback));
+		}
+		updateSound();
+	}
+
+	// ---- 音：さわったら鳴らす。裏に回ったら止める ----
+
+	const contexts = [];
+	const BaseContext = window.AudioContext || window.webkitAudioContext;
+	if (BaseContext) {
+		window.AudioContext = class extends BaseContext {
+			constructor(...args) {
+				super(...args);
+				contexts.push(this);
+			}
+		};
+	}
+
+	function updateSound() {
+		const wanted = !document.hidden && !held;
+		contexts.forEach((context) => {
+			if (context.state === 'closed') {
+				return;
+			}
+			if (wanted && context.state !== 'running') {
+				context.resume().catch(() => {});
+			} else if (!wanted && context.state === 'running') {
+				context.suspend().catch(() => {});
+			}
+		});
+	}
+
+	['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((name) => {
+		window.addEventListener(name, updateSound, { capture: true, passive: true });
+	});
+	document.addEventListener('visibilitychange', updateSound);
+	window.addEventListener('pageshow', updateSound);
+	window.addEventListener('pagehide', () => {
+		contexts.forEach((context) => {
+			if (context.state === 'running') {
+				context.suspend().catch(() => {});
+			}
+		});
+	});
+
+	// ---- スクロール・拡大・長押しメニューを止める ----
+
+	const stop = (event) => {
+		if (event.cancelable) {
+			event.preventDefault();
+		}
+	};
+	['touchmove', 'gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'selectstart', 'dragstart'].forEach((name) => {
+		document.addEventListener(name, stop, { passive: false });
+	});
+
+	// ---- 縮めた本体（.wasm.gz）を読んで、もとにもどす ----
+
+	const realFetch = window.fetch.bind(window);
+
+	function wasmResponse(body) {
+		return new Response(body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+	}
+
+	// はじめの数バイトを見てから、同じ中身を頭から流し直す。
+	async function peek(body) {
+		const reader = body.getReader();
+		const chunks = [];
+		let size = 0;
+		while (size < 4) {
+			const { done, value } = await reader.read();
+			if (done) {
+				break;
+			}
+			chunks.push(value);
+			size += value.length;
+		}
+		const head = [];
+		chunks.forEach((chunk) => head.push(...chunk.subarray(0, 4)));
+		const stream = new ReadableStream({
+			async pull(controller) {
+				if (chunks.length > 0) {
+					controller.enqueue(chunks.shift());
+					return;
+				}
+				const { done, value } = await reader.read();
+				if (done) {
+					controller.close();
+				} else {
+					controller.enqueue(value);
+				}
+			},
+			cancel(reason) {
+				return reader.cancel(reason);
+			},
+		});
+		return { head, stream };
+	}
+
+	async function fetchWasm(url, options) {
+		const packed = await realFetch(url.replace(/\.wasm(?=$|\?)/, '.wasm.gz'), options);
+		if (packed.ok && packed.body) {
+			const { head, stream } = await peek(packed.body);
+			if (head[0] === 0x1f && head[1] === 0x8b) {
+				return wasmResponse(stream.pipeThrough(new DecompressionStream('gzip')));
+			}
+			// サーバーが先にもどしてくれていた場合（\0asm で始まる）。
+			if (head[0] === 0 && head[1] === 0x61 && head[2] === 0x73 && head[3] === 0x6d) {
+				return wasmResponse(stream);
+			}
+			stream.cancel().catch(() => {});
+		}
+		// .gz が無いとき（パソコンでの確かめ用）は、もとのファイルを読む。
+		const plain = await realFetch(url, options);
+		return plain.ok ? wasmResponse(plain.body) : plain;
+	}
+
+	window.fetch = function (input, options) {
+		const url = typeof input === 'string' ? input : (input.url || String(input));
+		return /\.wasm($|\?)/.test(url) ? fetchWasm(url, options) : realFetch(input, options);
+	};
+
+	// ---- 読みこみと開始 ----
+
+	let lastMove = Date.now();
+	let lastCurrent = -1;
+	let allLoaded = false;
+
+	function showProgress(current, total) {
+		if (current !== lastCurrent) {
+			lastCurrent = current;
+			lastMove = Date.now();
+		}
+		if (!(total > 0)) {
+			byId('percent').textContent = '読みこみ中';
+			return;
+		}
+		const percent = Math.min(Math.floor(current / total * 100), 100);
+		allLoaded = percent >= 100;
+		byId('fill').style.width = percent + '%';
+		byId('percent').textContent = allLoaded ? 'じゅんび中' : '読みこみ中 ' + percent + '%';
+	}
+
+	function isOldBrowser() {
+		if (typeof WebAssembly !== 'object' || typeof DecompressionStream !== 'function') {
+			return true;
+		}
+		// ゲームの canvas は使わず、別の canvas で調べる。
+		const test = document.createElement('canvas').getContext('webgl2');
+		if (!test) {
+			return true;
+		}
+		const lose = test.getExtension('WEBGL_lose_context');
+		if (lose) {
+			lose.loseContext();
+		}
+		return false;
+	}
+
+	window.kurageStart = function (config) {
+		if (isOldBrowser()) {
+			fail('このブラウザでは遊べません。ブラウザを新しくしてください。');
+			blocked = true;
+			return;
+		}
+		if (typeof Engine !== 'function') {
+			failLoading('Engine が読みこめていません');
+			return;
+		}
+		const watch = setInterval(() => {
+			if (started) {
+				clearInterval(watch);
+			} else if (!allLoaded && Date.now() - lastMove > STALL_MS) {
+				clearInterval(watch);
+				failLoading('読みこみが止まっています');
+			}
+		}, 5000);
+		const engine = new Engine(config);
+		engine.startGame({ canvas: canvas, onProgress: showProgress }).then(() => {
+			started = true;
+			loading.hidden = true;
+			failed.hidden = true;
+			fit();
+			updateSound();
+		}).catch(failLoading);
+	};
+
+	window.addEventListener('resize', fitSoon);
+	window.addEventListener('orientationchange', fitSoon);
+	window.addEventListener('pageshow', fitSoon);
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', fit);
+	}
+	fit();
+}());
+</script>
+<script src="Kurage_02.js"></script>
+<script>
+	kurageStart({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"Kurage_02","experimentalVK":false,"fileSizes":{"Kurage_02.pck":9252368,"Kurage_02.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+</script>
+</body>
+</html>
+
