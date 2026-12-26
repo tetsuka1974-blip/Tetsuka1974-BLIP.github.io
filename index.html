@@ -242,12 +242,13 @@ h3 { font-size: 20px; margin: 0 0 6px; line-height: 1.4; }
 /* visitor counters */
 .counters { border-top: 1px solid var(--line); padding-block: 40px; }
 .counters .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.counter { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; display: grid; gap: 4px; }
+.counter { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; display: grid; gap: 4px; align-content: space-between; }
 .counter b { font-family: var(--dot); font-weight: 400; font-size: 14px; color: var(--muted); letter-spacing: .08em; }
 .counter output { font-family: var(--display); font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .counter.total output { color: var(--frost); }
 .counter.today output { color: var(--flame); }
 .counter.oto output { color: #ff7ad9; }
+.counter.kura output { color: #ffb86b; }
 .counters .note { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--muted); }
 
 footer { border-top: 1px solid var(--line); padding-block: 32px; color: var(--muted); font-size: 13px; }
@@ -643,6 +644,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     <div class="counter total"><b data-i18n="cnt1">累計の来場者</b><output id="cnt-total">…</output></div>
     <div class="counter today"><b data-i18n="cnt2">今日の来場者</b><output id="cnt-today">…</output></div>
     <div class="counter oto"><b data-i18n="cnt3">音遊びが遊ばれた回数</b><output id="cnt-oto">…</output></div>
+    <div class="counter kura"><b data-i18n="cnt4">クラゲ飛ばしが遊ばれた回数</b><output id="cnt-kurage">…</output></div>
     <p class="note" data-i18n="cntn">数は数時間おくれて反映されます（GoatCounter で集計）</p>
   </div>
 </section>
@@ -760,7 +762,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     l_h: "Links", l2: "Dev logs & Unity tutorials (Japanese)", l5: "Play my games", l6: "Official site (Wix, Japanese)",
     foot: "© 2026 TKUGAMES / TKU Concept Game P",
     pvcap: "Twin Blaze PV (Tokyo Game Dungeon 14 edition) | YouTube channel @TKUGAMES",
-    cnt1: "Total visitors", cnt2: "Visitors today", cnt3: "Oto Asobi plays", cntn: "Counts update with a delay of a few hours (powered by GoatCounter)",
+    cnt1: "Total visitors", cnt2: "Visitors today", cnt3: "Oto Asobi plays", cnt4: "Jellyfish Toss plays", cntn: "Counts update with a delay of a few hours (powered by GoatCounter)",
     a_key: "Twin Blaze key art: Haribo and Zakichi stand back to back on a floating island inside a vast glowing chasm",
     a_avatar: "TKU Concept Game P logo character",
     a_g1: "Twin Blaze icon", a_g2: "Sparkline icon", a_g3: "Irodori icon", a_g4: "flower of ice ~Kyomei~ icon", a_g5: "Colorful icon",
@@ -848,6 +850,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   load(base + "?start=" + today + "&end=" + tomorrow, "cnt-today");
   // 音遊びのページ（/otoasobi/）が開かれた回数。まだ1回もないときは 404 なので 0 と出す
   load("https://tkugames.goatcounter.com/counter/" + encodeURIComponent("/otoasobi/") + ".json", "cnt-oto");
+  // クラゲ飛ばしのページ（/kurage/）が開かれた回数。2026-12-26 から数えている
+  load("https://tkugames.goatcounter.com/counter/" + encodeURIComponent("/kurage/") + ".json", "cnt-kurage");
 })();
 </script>
 <script data-goatcounter="https://tkugames.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
