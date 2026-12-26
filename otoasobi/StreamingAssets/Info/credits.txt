@@ -1,7 +1,6 @@
 ゲーム・作詞・絵：TKUコンセプトゲームP
 曲：Suno（作詞：TKUコンセプトゲームP）
 CV：葉音（はのん）
-声：AivisSpeech（まお）
 
 フォント：Noto Sans JP（SIL Open Font License 1.1）
 
