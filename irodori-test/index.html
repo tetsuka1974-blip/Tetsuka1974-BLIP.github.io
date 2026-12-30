@@ -149,6 +149,10 @@
 			return;
 		}
 		console.error(error);
+		// もうくわしい文が出ているときは、書きかえない。
+		if (!failed.hidden) {
+			return;
+		}
 		fail('うまく読みこめませんでした。電波のよい所で、もう一度ためしてください。');
 	}
 
@@ -337,8 +341,56 @@
 		return plain.ok ? wasmResponse(plain.body) : plain;
 	}
 
+	// ---- 2つに分けたデータ（.pck.1 と .pck.2）を読んで、1つにつなげる ----
+	// GitHub のブラウザからは1つ25MBまでなので、書き出しの道具（kakidashi.ps1）が分けている。
+
+	const PCK_PARTS = 2;
+
+	async function fetchPck(url, options) {
+		const names = [];
+		for (let i = 1; i <= PCK_PARTS; i++) {
+			names.push(url.replace(/\.pck(?=$|\?)/, '.pck.' + i));
+		}
+		const parts = await Promise.all(names.map((name) => realFetch(name, options)));
+		const lost = parts.filter((part) => part.status === 404).length;
+		if (lost === PCK_PARTS) {
+			// 分けたものが無いとき（パソコンでの確かめ用）は、もとのファイルを読む。
+			return realFetch(url, options);
+		}
+		if (lost > 0) {
+			fail('ゲームのデータが足りません。少し待ってから、もう一度読みこんでください。');
+		}
+		const bad = parts.find((part) => !part.ok || !part.body);
+		if (bad) {
+			parts.forEach((part) => part.body && part.body.cancel().catch(() => {}));
+			return new Response(null, { status: bad.ok ? 502 : bad.status });
+		}
+		const readers = parts.map((part) => part.body.getReader());
+		let at = 0;
+		const stream = new ReadableStream({
+			async pull(controller) {
+				while (at < readers.length) {
+					const { done, value } = await readers[at].read();
+					if (!done) {
+						controller.enqueue(value);
+						return;
+					}
+					at += 1;
+				}
+				controller.close();
+			},
+			cancel(reason) {
+				return Promise.all(readers.map((reader) => reader.cancel(reason)));
+			},
+		});
+		return new Response(stream, { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
+	}
+
 	window.fetch = function (input, options) {
 		const url = typeof input === 'string' ? input : (input.url || String(input));
+		if (/\.pck($|\?)/.test(url)) {
+			return fetchPck(url, options);
+		}
 		return /\.wasm($|\?)/.test(url) ? fetchWasm(url, options) : realFetch(input, options);
 	};
 
@@ -416,9 +468,9 @@
 	fit();
 }());
 </script>
-<script src="Irodori_09.js"></script>
+<script src="Irodori_10.js"></script>
 <script>
-	irodoriStart({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"Irodori_09","experimentalVK":false,"fileSizes":{"Irodori_09.pck":25788748,"Irodori_09.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+	irodoriStart({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"Irodori_10","experimentalVK":false,"fileSizes":{"Irodori_10.pck":26243684,"Irodori_10.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 </script>
 </body>
 </html>
