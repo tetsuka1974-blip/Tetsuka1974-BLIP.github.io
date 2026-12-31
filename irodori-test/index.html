@@ -341,10 +341,10 @@
 		return plain.ok ? wasmResponse(plain.body) : plain;
 	}
 
-	// ---- 2つに分けたデータ（.pck.1 と .pck.2）を読んで、1つにつなげる ----
+	// ---- 4つに分けたデータ（.pck.1 から .pck.4）を読んで、1つにつなげる ----
 	// GitHub のブラウザからは1つ25MBまでなので、書き出しの道具（kakidashi.ps1）が分けている。
 
-	const PCK_PARTS = 2;
+	const PCK_PARTS = 4;
 
 	async function fetchPck(url, options) {
 		const names = [];
@@ -468,9 +468,9 @@
 	fit();
 }());
 </script>
-<script src="Irodori_20.js"></script>
+<script src="Irodori_21.js"></script>
 <script>
-	irodoriStart({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"Irodori_20","experimentalVK":false,"fileSizes":{"Irodori_20.pck":36513240,"Irodori_20.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+	irodoriStart({"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"Irodori_21","experimentalVK":false,"fileSizes":{"Irodori_21.pck":38909720,"Irodori_21.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 </script>
 </body>
 </html>
