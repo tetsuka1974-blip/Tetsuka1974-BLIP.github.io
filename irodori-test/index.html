@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#7cc7f2">
+<meta name="theme-color" content="#fbf1e4">
 <meta name="format-detection" content="telephone=no">
 <title>彩～イロドリ～（テスト版） | TKUコンセプトゲームP</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 17a12 12 0 0 1 24 0z' fill='%23f29ab8'/%3E%3Cpath d='M9 18v9M16 18v11M23 18v9' stroke='%23f29ab8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-	:root { --sky: #7cc7f2; --ink: #1b2440; }
+	:root { --sky: #fbf1e4; --ink: #1b2440; }
 	* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 	html, body {
 		margin: 0;
@@ -120,6 +120,7 @@
 	const GAME_W = 390;
 	const GAME_H = 700;
 	const MAX_RATIO = 2;
+	const MAX_STRETCH = 1.05;
 	// 読みこみが、この時間まったく進まなかったら、失敗の画面を出す（ミリ秒）。
 	const STALL_MS = 60000;
 
@@ -178,10 +179,15 @@
 		const roomH = viewH - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
 		const cssW = Math.max(Math.min(roomW, roomH * GAME_W / GAME_H), 1);
 		const ratio = Math.min(window.devicePixelRatio || 1, MAX_RATIO);
-		const pixelW = Math.max(Math.floor(cssW * ratio), 1);
-		const pixelH = Math.max(Math.round(pixelW * GAME_H / GAME_W), 1);
-		canvas.style.width = (pixelW / ratio) + 'px';
-		canvas.style.height = (pixelH / ratio) + 'px';
+		// ゲームの形（390x700 = 39:70）とぴったり同じ割合にする。1ドットでもずれると、端に黒い線が出る。
+		const step = Math.max(Math.ceil(cssW * ratio / 39 - 0.001), 1);
+		const pixelW = step * 39;
+		const pixelH = step * 70;
+		// 端に細い帯が残るだけのときは、見て分からないくらい（5% まで）のばして、帯を消す。
+		const boxW = cssW;
+		const boxH = cssW * GAME_H / GAME_W;
+		canvas.style.width = (roomW <= boxW * MAX_STRETCH ? roomW : boxW) + 'px';
+		canvas.style.height = (roomH <= boxH * MAX_STRETCH ? roomH : boxH) + 'px';
 		// 同じ大きさのときに書き直すと、画面が一瞬消えるので、変わったときだけ。
 		if (canvas.width !== pixelW) {
 			canvas.width = pixelW;
